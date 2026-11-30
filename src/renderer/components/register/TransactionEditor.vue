@@ -393,6 +393,15 @@ async function addCategory(
   return true;
 }
 
+/** The list's Add category link. The list closes and the field shows its value again first, so the dialog
+ * taking focus doesn't commit the highlighted item as well. */
+function addCategoryFromList(): void {
+  const ac = categoryAc.value;
+  ac?.close();
+  ac?.reset();
+  work(() => addCategory(draft.value, '', '', ac, draft.value.categoryText));
+}
+
 function onCategoryCommit(
   value: string,
   item: AutoCompleteItem | null,
@@ -835,13 +844,7 @@ function onKeydown(e: KeyboardEvent): void {
             >
               <template #header>{{ t('app.editBudgetCategories') }}</template>
               <template #footer>
-                <button
-                  type="button"
-                  class="editor__link"
-                  @mousedown.prevent="
-                    work(() => addCategory(draft, '', '', categoryAc, draft.categoryText))
-                  "
-                >
+                <button type="button" class="editor__link" @mousedown.prevent="addCategoryFromList">
                   {{ t('app.editAddCategory') }}
                 </button>
               </template>

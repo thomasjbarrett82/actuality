@@ -47,6 +47,9 @@ const open = ref(false);
 const text = ref(props.modelValue);
 const query = ref('');
 const activeId = ref<string | null>(null);
+/** The text last committed, until the next edit: a blur doesn't commit it again (say, when the commit
+ * opened a dialog that took focus while the form was still working on it). */
+let committed: string | null = null;
 
 watch(
   () => props.modelValue,
@@ -75,6 +78,7 @@ function close(): void {
 function onInput(e: Event): void {
   const typed = (e.target as HTMLInputElement).value;
   const deleting = e instanceof InputEvent && e.inputType.startsWith('delete');
+  committed = null;
   query.value = typed;
   show();
   const match = deleting ? null : bestMatch(visibleItems.value, typed);
@@ -126,6 +130,7 @@ function accept(reason: CommitReason, item?: AutoCompleteItem): void {
   text.value = value;
   query.value = '';
   close();
+  committed = value;
   if (value !== props.modelValue) emit('update:modelValue', value);
   emit('commit', value, resolved, reason);
 }
@@ -180,6 +185,7 @@ function onKeydown(e: KeyboardEvent): void {
 function onBlur(e: FocusEvent): void {
   const next = e.relatedTarget as Node | null;
   if (next && popup.value?.contains(next)) return;
+  if (!open.value && text.value === committed) return;
   if (open.value || text.value !== props.modelValue) accept('blur');
 }
 
@@ -225,6 +231,7 @@ defineExpose({
   reset: () => {
     text.value = props.modelValue;
     query.value = '';
+    committed = null;
   },
   element: () => input.value,
 });

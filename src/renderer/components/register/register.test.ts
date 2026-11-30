@@ -891,6 +891,20 @@ describe('the category field (11 §4.2)', () => {
     await flushPromises();
     expect(host.calls('transactions.commit')[0]).toMatchObject({ categoryId: 'c-water' });
   });
+  it('opens Add New Category once, also when the dialog takes focus from the field', async () => {
+    const w = await open();
+    await startEdit(w, 't2', 'category');
+    await type(field(w, 'category'), 'Bills: Water');
+    await field(w, 'category').trigger('keydown', { key: 'Tab' });
+    // The dialog moving focus blurs the field while the commit is still open.
+    await field(w, 'category').trigger('blur');
+    await flushPromises();
+    const modals = useModals();
+    expect(modals.stack).toHaveLength(1);
+    modals.close(modals.stack[0]?.id ?? 0, { id: 'c-water', text: 'Bills: Water' });
+    await flushPromises();
+    expect(modals.stack).toHaveLength(0);
+  });
   it('refuses a new category in the Income group', async () => {
     const w = await open();
     await startEdit(w, 't2', 'category');

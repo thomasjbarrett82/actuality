@@ -750,7 +750,7 @@ onBeforeUnmount(() => {
         </div>
         <div class="sd__field" data-field="notes">
           <span class="sd__label">{{ t('register.columnNotes') }}</span>
-          <NotesField v-model="f.tx.notes" :label="t('register.columnNotes')" />
+          <NotesField v-model="f.tx.notes" class="input" :label="t('register.columnNotes')" />
         </div>
       </div>
 
