@@ -2,6 +2,12 @@
 
 The user-visible changes in each release of Actuality. Changes before 0.2.0 are in the git history.
 
+## [0.5.1](https://github.com/thomasjbarrett82/actuality/compare/v0.5.0...v0.5.1) (2026-11-30)
+
+### Bug fixes
+
+* notes style and new category dialog ([#51](https://github.com/thomasjbarrett82/actuality/issues/51)) ([74e6f7c](https://github.com/thomasjbarrett82/actuality/commit/74e6f7c8f92c120693e78610a07fe4c6ee5f933c))
+
 ## [0.5.0](https://github.com/thomasjbarrett82/actuality/compare/v0.4.1...v0.5.0) (2026-11-11)
 
 ### Features
