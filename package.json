@@ -131,7 +131,7 @@
     "globals": "17.14.0",
     "happy-dom": "21.0.4",
     "jiti": "2.7.0",
-    "jsonc-eslint-parser": "3.3.0",
+    "jsonc-eslint-parser": "3.3.2",
     "knip": "6.44.2",
     "lint-staged": "17.6.0",
     "lucide-vue-next": "1.0.0",
