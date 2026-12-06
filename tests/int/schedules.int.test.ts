@@ -344,8 +344,18 @@ describe.skipIf(!HAS_SERVER)('schedules against a real server (12 §6)', () => {
       .transactions(checking)
       .then((ts) => ts.filter((t) => t.scheduleId === plain.id));
     expect(shown?.errorLevel).toBe('forReview');
-    // The post pays today's occurrence; Actual moves next_date past it on a later day.
-    expect((await raw(plain.id))?.nextDate).toBe(day(0));
+    // The post pays today's occurrence. Actual leaves next_date on today until a later day's run; the
+    // host moves it on at once, as Enter now does (12 §2).
+    const [, nextMonth] = await actual.getUpcomingDates(every('Monthly', day(0)), 2);
+    for (const s of [plain, split, transfer])
+      expect(
+        (
+          await waitFor(
+            () => raw(s.id),
+            (r) => r?.nextDate !== day(0),
+          )
+        )?.nextDate,
+      ).toBe(nextMonth);
 
     // Criterion 5: a split schedule posts as a split with the template's lines.
     const parent = (
@@ -714,6 +724,8 @@ describe.skipIf(!HAS_SERVER)('schedules against a real server (12 §6)', () => {
       () => host.schedules.enterNow([id]),
       () => host.schedules.skip([id]),
       () => host.schedules.moveToAccount([id], savings),
+      () =>
+        host.connection.write('settle', ['schedules'], () => host.schedules.settleEnteredToday()),
     ];
     for (const write of writes) await expect(write()).rejects.toMatchObject({ code: 'offline' });
     net.up();

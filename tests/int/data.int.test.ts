@@ -210,13 +210,14 @@ describe.skipIf(!HAS_SERVER)('metadata and read services on the fixture (04 §5�
         },
       ],
     }));
-    await write(reservedIds.budget, RESERVED.budget, () => ({ v: 1, carryoverSeenEnd: '2027-10' }));
+    await write(reservedIds.budget, RESERVED.budget, () => ({ v: 1, carryoverSeenEnd: '2099-11' }));
     // An invalid note (written by another client: notes.set refuses reserved ids) is backed up before
     // it's overwritten.
     await host.connection.write('test: corrupt', ['notes'], () =>
       actual.updateNote(reservedIds.budget, '{not json'),
     );
-    await write(reservedIds.budget, RESERVED.budget, () => ({ v: 1, carryoverSeenEnd: '2027-11' }));
+    // Far past Actual's last budget month, so the carryover extension (a start task on device B) leaves it.
+    await write(reservedIds.budget, RESERVED.budget, () => ({ v: 1, carryoverSeenEnd: '2099-12' }));
     await host.connection.syncNow();
     const before = await host.queue.run('load', () => host.metadata.loadAll(), { kind: 'read' });
     await host.connection.closeBudget(false);
@@ -236,7 +237,7 @@ describe.skipIf(!HAS_SERVER)('metadata and read services on the fixture (04 §5�
       ),
     ).toEqual({ v: 1, notes: { c1: 'Ünïcode ✓\nline 2' } });
     expect(after.importMappings.mappings[0]).toMatchObject({ key: '1234|5678', dateOrder: 'DMY' });
-    expect(after.budget).toEqual({ v: 1, carryoverSeenEnd: '2027-11' });
+    expect(after.budget).toEqual({ v: 1, carryoverSeenEnd: '2099-12' });
     expect(after).toEqual(before);
     expect(
       await host.queue.run('bak', () => actual.getNote('ad-bak:ad:budget'), { kind: 'read' }),

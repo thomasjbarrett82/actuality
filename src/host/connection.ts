@@ -73,6 +73,19 @@ const escapeHtml = (s: string): string =>
   s.replace(/[&<>"']/g, (c) => `&#${String(c.charCodeAt(0))};`);
 
 /** The change of server user found at sign-in (03 §7.1). */
+/** A write task that follows Actual's own changes (`registerChangeTask`). */
+interface ChangeTask {
+  name: string;
+  /** The tables whose changes make it due for a check. */
+  on: string[];
+  /** The tables it may change, for `data:changed`. */
+  tables: string[];
+  /** Runs in a read job: whether `run` has anything to do. */
+  due: () => Promise<boolean>;
+  /** Runs in a write job behind the gate. */
+  run: () => Promise<void>;
+}
+
 interface UserCheck {
   userId: string;
   changed: boolean;
@@ -84,6 +97,8 @@ export const GATE_MAX_AGE_MS = 30_000;
 export const HEALTH_SYNC_MS = 60_000;
 /** Post-write syncs within this window are coalesced (03 §5.2). */
 export const POST_WRITE_SYNC_MS = 250;
+/** How long change tasks wait for Actual's own writes to settle before they run (12 §2). */
+export const CHANGE_TASK_DELAY_MS = 2_000;
 /** Retry delays while offline: 5 s, 10 s, 30 s, then every 60 s (03 §4.1). */
 export const RETRY_DELAYS_MS = [5_000, 10_000, 30_000, 60_000];
 /** lastSyncAt is written to device settings at most once a minute, and on close (03 §4.1). */
@@ -163,6 +178,9 @@ export class Connection {
   private readonly startTasks: { name: string; run: () => Promise<void>; tables: string[] }[] = [];
   private startTasksRanThisSession = false;
   private startTasksDay: string | null = null;
+  private readonly changeTasks: ChangeTask[] = [];
+  private readonly pendingChangeTasks = new Set<ChangeTask>();
+  private changeTimer: ReturnType<typeof setTimeout> | null = null;
   /** The signed-in server user (03 §7.1), for the Shared tag. */
   private userId: string | null = null;
   /** The OpenID sign-in in progress (03 §7), so Cancel can stop it. */
@@ -219,9 +237,11 @@ export class Connection {
 
   /** Stops every timer (host shutdown, tests). */
   dispose(): void {
-    for (const t of [this.postWriteTimer, this.retryTimer]) if (t) clearTimeout(t);
+    for (const t of [this.postWriteTimer, this.retryTimer, this.changeTimer])
+      if (t) clearTimeout(t);
     if (this.healthTimer) clearInterval(this.healthTimer);
-    this.postWriteTimer = this.retryTimer = this.healthTimer = null;
+    this.postWriteTimer = this.retryTimer = this.healthTimer = this.changeTimer = null;
+    this.pendingChangeTasks.clear();
   }
 
   // ------------------------------------------------------------ session start tasks (03 §6.4)
@@ -243,6 +263,42 @@ export class Connection {
       step(`start task: ${task.name}`, () =>
         this.write(`start task: ${task.name}`, task.tables, task.run),
       ).catch(() => undefined);
+    }
+  }
+
+  // ------------------------------------------------------------- change tasks (03 §4.1, 12 §2)
+
+  /**
+   * Registers a write task that follows changes Actual makes itself (`applied` and synced tables outside
+   * our write jobs) to one of `on`. Coalesced: it runs `CHANGE_TASK_DELAY_MS` after the last such change,
+   * first `due` as a read job, then, only if due and the gate is open, `run` as a write job.
+   */
+  registerChangeTask(name: string, task: Omit<ChangeTask, 'name'>): void {
+    this.changeTasks.push({ name, ...task });
+  }
+
+  private noteActualChange(tables: readonly string[]): void {
+    if (!this.info.budget) return;
+    const all = tables.includes('*');
+    for (const task of this.changeTasks)
+      if (all || task.on.some((t) => tables.includes(t))) this.pendingChangeTasks.add(task);
+    if (this.pendingChangeTasks.size === 0) return;
+    if (this.changeTimer) clearTimeout(this.changeTimer);
+    this.changeTimer = setTimeout(() => {
+      this.changeTimer = null;
+      this.runChangeTasks();
+    }, CHANGE_TASK_DELAY_MS);
+  }
+
+  private runChangeTasks(): void {
+    const tasks = [...this.pendingChangeTasks];
+    this.pendingChangeTasks.clear();
+    for (const task of tasks) {
+      step(`change task: ${task.name}`, async () => {
+        if (!this.info.budget || !canEdit(this.info.state)) return;
+        const due = await this.job(`change task: ${task.name}`, task.due, { kind: 'read' });
+        if (due) await this.write(`change task: ${task.name}`, task.tables, task.run);
+      }).catch(() => undefined);
     }
   }
 
@@ -933,6 +989,9 @@ export class Connection {
     this.writesSinceSync = false;
     if (this.postWriteTimer) clearTimeout(this.postWriteTimer);
     this.postWriteTimer = null;
+    if (this.changeTimer) clearTimeout(this.changeTimer);
+    this.changeTimer = null;
+    this.pendingChangeTasks.clear();
     this.set({ budget: null, unsyncedChanges: false, lastSyncAt: null });
   }
 
@@ -1442,6 +1501,7 @@ export class Connection {
           for (const t of e.tables) this.writeTables.add(t);
         } else if (e.tables.length > 0) {
           this.deps.emit('data:changed', { tables: e.tables });
+          this.noteActualChange(e.tables);
         }
         if (
           this.info.state === 'OfflineReadOnly' &&
@@ -1455,6 +1515,7 @@ export class Connection {
         if (this.info.state === 'Online' || this.info.state === 'Syncing')
           this.markSynced(e.tables);
         else if (e.tables.length > 0) this.deps.emit('data:changed', { tables: e.tables });
+        this.noteActualChange(e.tables);
         break;
       case 'error':
         if (this.info.state !== 'Online' && this.info.state !== 'Syncing') break;

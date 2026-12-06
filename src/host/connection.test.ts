@@ -3,6 +3,7 @@ import type { HostEvents } from '@shared/rpc/host-api';
 import { RpcError } from '@shared/rpc/protocol';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  CHANGE_TASK_DELAY_MS,
   Connection,
   dedupeBudgets,
   GATE_MAX_AGE_MS,
@@ -613,6 +614,65 @@ describe('Connection (03 §4–7)', () => {
       await online(h);
       await vi.advanceTimersByTimeAsync(0);
       expect(h.conn.state.state).toBe('Online');
+    });
+  });
+
+  describe('change tasks (12 §2)', () => {
+    const register = (due = true) => {
+      const task = { due: vi.fn(() => Promise.resolve(due)), run: vi.fn(() => Promise.resolve()) };
+      h.conn.registerChangeTask('settle', { on: ['transactions'], tables: ['schedules'], ...task });
+      return task;
+    };
+
+    it("run once, coalesced, after Actual's own changes to a watched table", async () => {
+      const task = register();
+      await online(h);
+      await vi.advanceTimersByTimeAsync(CHANGE_TASK_DELAY_MS);
+      task.due.mockClear();
+      h.actual.emitSync({ type: 'applied', tables: ['payees'] });
+      await vi.advanceTimersByTimeAsync(CHANGE_TASK_DELAY_MS);
+      expect(task.due).not.toHaveBeenCalled();
+      h.actual.emitSync({ type: 'applied', tables: ['transactions'] });
+      await vi.advanceTimersByTimeAsync(CHANGE_TASK_DELAY_MS / 2);
+      h.actual.emitSync({ type: 'applied', tables: ['transactions'] });
+      await vi.advanceTimersByTimeAsync(CHANGE_TASK_DELAY_MS / 2);
+      expect(task.due).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(CHANGE_TASK_DELAY_MS / 2);
+      expect(task.due).toHaveBeenCalledTimes(1);
+      expect(task.run).toHaveBeenCalledTimes(1);
+      expect(changed(h).at(-1)).toContain('schedules');
+    });
+
+    it("don't follow the app's own writes, and write nothing when not due", async () => {
+      const task = register(false);
+      await online(h);
+      await vi.advanceTimersByTimeAsync(CHANGE_TASK_DELAY_MS);
+      task.due.mockClear();
+      await h.conn.write('w', ['transactions'], () => {
+        h.actual.emitSync({ type: 'applied', tables: ['transactions'] });
+        return Promise.resolve();
+      });
+      await vi.advanceTimersByTimeAsync(CHANGE_TASK_DELAY_MS);
+      expect(task.due).not.toHaveBeenCalled();
+      h.actual.emitSync({ type: 'applied', tables: ['transactions'] });
+      await vi.advanceTimersByTimeAsync(CHANGE_TASK_DELAY_MS);
+      expect(task.due).toHaveBeenCalledTimes(1);
+      expect(task.run).not.toHaveBeenCalled();
+    });
+
+    it('wait while the gate is closed', async () => {
+      const task = register();
+      await online(h);
+      await vi.advanceTimersByTimeAsync(CHANGE_TASK_DELAY_MS);
+      task.due.mockClear();
+      task.run.mockClear();
+      h.actual.server = 'down';
+      await h.conn.syncNow().catch(() => undefined);
+      expect(h.conn.state.state).toBe('OfflineReadOnly');
+      h.actual.emitSync({ type: 'applied', tables: ['transactions'] });
+      await vi.advanceTimersByTimeAsync(CHANGE_TASK_DELAY_MS);
+      expect(task.due).not.toHaveBeenCalled();
+      expect(task.run).not.toHaveBeenCalled();
     });
   });
 

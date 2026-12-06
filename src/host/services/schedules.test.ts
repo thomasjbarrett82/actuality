@@ -726,6 +726,42 @@ describe('SchedulesService (12)', () => {
     expect(budget().transactions).toHaveLength(0);
   });
 
+  it('moves on a recurring schedule whose occurrence today Actual already entered (12 §2)', async () => {
+    const today = '2026-10-20';
+    const { id } = await service.save(edit({ date: { ...MONTHLY, start: today } }));
+    const once = (await service.save(edit({ date: today, name: 'Once' }))).id;
+    const later = (
+      await service.save(edit({ date: { ...MONTHLY, start: '2026-10-21' }, name: 'L' }))
+    ).id;
+    const nextOf = (x: string) => budget().schedules.find((s) => s.id === x)?.nextDate;
+    expect(nextOf(id)).toBe(today);
+    expect(await service.hasEnteredToday()).toBe(false);
+    // An older linked occurrence doesn't count; one dated today does.
+    budget().transactions.push(
+      rawTransaction({ id: 't0', account: 'a1', date: '2026-09-20', schedule: id }),
+    );
+    expect(await service.hasEnteredToday()).toBe(false);
+    for (const [tid, sid] of [
+      ['t1', id],
+      ['t2', once],
+      ['t3', later],
+    ] as const)
+      budget().transactions.push(
+        rawTransaction({ id: tid, account: 'a1', date: today, schedule: sid }),
+      );
+    expect(await service.hasEnteredToday()).toBe(true);
+    await conn.write('settle', ['schedules'], () => service.settleEnteredToday());
+    expect(nextOf(id)).toBe('2026-11-20');
+    // Once is left to Actual (it completes it the next day); a schedule not due today is untouched.
+    expect(nextOf(once)).toBe(today);
+    expect(nextOf(later)).toBe('2026-10-21');
+    expect(await service.hasEnteredToday()).toBe(false);
+    actual.missingHandlers.add('schedule/skip-next-date');
+    const raw = budget().schedules.find((s) => s.id === id);
+    if (raw) raw.nextDate = today;
+    expect(await service.hasEnteredToday()).toBe(false);
+  });
+
   it('enters a recurring occurrence without skipping when Actual lacks the handler', async () => {
     const { id } = await service.save(edit());
     actual.missingHandlers.add('schedule/skip-next-date');

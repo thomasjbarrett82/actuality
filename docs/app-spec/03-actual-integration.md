@@ -161,6 +161,7 @@ Events to the renderer: `connection:state` `{ state, lastSyncAt, unsyncedChanges
   Each query is invalidated by every table it reads, including the fields the host derives from other tables. A remote change reports only the raw table, so a narrower mapping would leave stale names and states on screen.
 
   Any other or unknown table invalidates every host query. Only active queries refetch. The news feed and update check queries come from main, not the host, so `data:changed` never invalidates them (`24` §4.3).
+- **Change tasks.** A write task can follow the changes Actual makes by itself: the tables of an `applied` event outside the host's write jobs, and of a `success` event. One registered for a table runs about 2 s after the last such change (coalesced). It first checks in a read job whether it has anything to do, and only then writes, in a write job behind the gate (§5). It doesn't run while the gate is closed. The only one settles a schedule Actual's service posted for today (`12` §2).
 
 ### 4.2 Retry
 

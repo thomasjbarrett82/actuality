@@ -409,6 +409,36 @@ export class SchedulesService {
     }
   }
 
+  /**
+   * The recurring schedules whose occurrence today is already entered (12 §2): `next_date` is today and a
+   * transaction dated today is linked to it. Actual's service leaves these on today until the next
+   * day's run. Inside a job.
+   */
+  private async enteredToday(): Promise<RawSchedule[]> {
+    const day = this.today();
+    const out: RawSchedule[] = [];
+    for (const s of await this.actual.getSchedules()) {
+      if (s.completed || s.nextDate !== day || !isRecurConfig(s.date)) continue;
+      const linked = await this.actual.linkedTransactions(s.id);
+      if (linked.some((t) => t.date === day)) out.push(s);
+    }
+    return out;
+  }
+
+  /** Whether `settleEnteredToday` has anything to do (a read, so a no-op writes nothing). Inside a job. */
+  async hasEnteredToday(): Promise<boolean> {
+    if (!this.actual.internalHandlerAvailable('schedule/skip-next-date')) return false;
+    return (await this.enteredToday()).length > 0;
+  }
+
+  /**
+   * Moves the recurring schedules whose occurrence today is already entered on to their next date (12 §2),
+   * as Enter in register now does. Inside a write job.
+   */
+  async settleEnteredToday(): Promise<void> {
+    for (const s of await this.enteredToday()) await this.advance(s);
+  }
+
   /** Skip this payment (12 §3): `next_date` moves on without entering anything. No effect on Once. */
   skip(ids: readonly Id[]): Promise<null> {
     return this.write('schedules.skip', async () => {

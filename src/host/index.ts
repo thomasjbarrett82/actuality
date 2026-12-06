@@ -213,6 +213,14 @@ async function start(): Promise<void> {
   ]);
   const accounts = new AccountsService(actual, conn, metadata);
   const read = new ReadService(actual, queue, conn, metadata);
+  const schedules = new SchedulesService(actual, queue, conn);
+  // Actual's service leaves a schedule it entered today on today; move it on as Enter now does (12 §2).
+  conn.registerChangeTask('settle entered schedules', {
+    on: ['transactions'],
+    tables: ['schedules'],
+    due: () => schedules.hasEnteredToday(),
+    run: () => schedules.settleEnteredToday(),
+  });
   const budgetFile = new BudgetFileService(actual, queue, conn);
   const handlers = weave(
     createHandlers({
@@ -229,7 +237,7 @@ async function start(): Promise<void> {
       payees: new PayeesService(actual, queue, conn, metadata),
       rules: new RulesService(actual, queue, conn),
       categories: new CategoriesService(actual, conn, queue, metadata),
-      schedules: new SchedulesService(actual, queue, conn),
+      schedules,
       budget,
       slateWipe: new SlateWipeService(actual, queue, conn, accounts),
       tags: new TagsService(actual, queue, conn),

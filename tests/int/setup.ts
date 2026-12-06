@@ -89,6 +89,13 @@ export function hostStack(
   ]);
   const accounts = new AccountsService(actual, connection, metadata);
   const read = new ReadService(actual, queue, connection, metadata);
+  const schedules = new SchedulesService(actual, queue, connection);
+  connection.registerChangeTask('settle entered schedules', {
+    on: ['transactions'],
+    tables: ['schedules'],
+    due: () => schedules.hasEnteredToday(),
+    run: () => schedules.settleEnteredToday(),
+  });
   const budgetFile = new BudgetFileService(actual, queue, connection);
   return {
     exporter: new ExportService(read, budget, budgetFile),
@@ -108,7 +115,7 @@ export function hostStack(
     rules: new RulesService(actual, queue, connection),
     categories: new CategoriesService(actual, connection, queue, metadata),
     budget,
-    schedules: new SchedulesService(actual, queue, connection),
+    schedules,
     slateWipe: new SlateWipeService(actual, queue, connection, accounts),
     tags: new TagsService(actual, queue, connection),
     events,

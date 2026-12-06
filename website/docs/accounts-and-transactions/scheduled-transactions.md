@@ -39,7 +39,7 @@ You can also create a schedule from a transaction in the register: select it and
 
 ## How scheduled transactions are entered
 
-Actual enters scheduled transactions for you. Once a day, after Actuality first syncs with your server, Actual's schedule service enters every scheduled transaction that's due, including any you missed while Actuality was closed. Each one appears in the register **uncleared** and **bold**, waiting for you to approve it. If you save a schedule that's already due, it's entered a few seconds later.
+Actual enters scheduled transactions for you. Once a day, after Actuality first syncs with your server, Actual's schedule service enters every scheduled transaction that's due, including any you missed while Actuality was closed. Each one appears in the register **uncleared** and **bold**, waiting for you to approve it. If you save a schedule that's already due, it's entered a few seconds later. Once today's transaction is entered, the pane moves a recurring schedule on to its next date, just as when you enter it yourself.
 
 Check each entered transaction, then **Approve** it, or **Reject (Delete)** it if it didn't happen. See [Approving transactions](./working-with-transactions.md#approving-transactions).
 
