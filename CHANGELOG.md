@@ -2,6 +2,17 @@
 
 The user-visible changes in each release of Actuality. Changes before 0.2.0 are in the git history.
 
+## [0.6.0](https://github.com/thomasjbarrett82/actuality/compare/v0.5.1...v0.6.0) (2026-12-20)
+
+### Features
+
+* can add scheduled transactions on the current day ([394a197](https://github.com/thomasjbarrett82/actuality/commit/394a1976974c374a771e0be49288a5e757be40e2))
+
+### Bug fixes
+
+* clicking into a register field selects the whole thing instead of just placing the cursor ([c6f5042](https://github.com/thomasjbarrett82/actuality/commit/c6f50421b7655f392cbd9bc9fc269e96c6416eed))
+* scheduled transactions now auto-move to next date after auto-entered ([97405f7](https://github.com/thomasjbarrett82/actuality/commit/97405f7ded83672e084821a0642d3b1e9d87db0a))
+
 ## [0.5.1](https://github.com/thomasjbarrett82/actuality/compare/v0.5.0...v0.5.1) (2026-11-30)
 
 ### Bug fixes
