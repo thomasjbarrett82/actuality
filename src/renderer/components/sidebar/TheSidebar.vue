@@ -693,8 +693,7 @@ watch(
                   />
                   <span v-tooltip.truncated="row.label" class="row__label row__label--group">{{
                     row.label
-                  }}</span
-                  ><span class="visually-hidden">{{ groupSpoken(row.group) }}</span>
+                  }}</span><span class="visually-hidden">{{ groupSpoken(row.group) }}</span>
                   <!-- The name comes from the content (22 §4.3): the badge and amount are hidden from it, and the spoken text follows the label. -->
                   <ErrorBadge
                     v-if="
@@ -724,8 +723,9 @@ watch(
                     :selected="isSelected(row)"
                     decorative
                   />
-                  <span class="row__label row__label--account">{{ row.account.name }}</span
-                  ><span class="visually-hidden">{{ accountSpoken(row.account) }}</span
+                  <span class="row__label row__label--account">{{ row.account.name }}</span><span
+                    class="visually-hidden"
+                    >{{ accountSpoken(row.account) }}</span
                   >{{ ' '
                   }}<span
                     v-if="!compact"
