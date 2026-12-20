@@ -349,8 +349,9 @@ export class SchedulesService {
    * Enter in register now (12 §3), one job: each occurrence is added approved and linked to its schedule,
    * what Actual's rule rewrites is restored, then a recurring schedule skips to its next date and a Once
    * schedule is deleted. Without the skip handler, recurring ones advance when Actual's service runs.
+   * Enter in register today is the same with the transaction dated today instead of the next date.
    */
-  enterNow(ids: readonly Id[]): Promise<{ ids: Id[] }> {
+  enterNow(ids: readonly Id[], onToday = false): Promise<{ ids: Id[] }> {
     return this.write(
       'schedules.enterNow',
       async () => {
@@ -376,7 +377,7 @@ export class SchedulesService {
           }));
           await addRestoring(this.actual, account.id, {
             id: txId,
-            date: raw.nextDate,
+            date: onToday ? this.today() : raw.nextDate,
             amount: s.amount,
             payee: raw.payee,
             category: lines.length > 0 || account.offbudget ? null : s.categoryId,

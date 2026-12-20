@@ -169,7 +169,7 @@ export function createHandlers({
     'schedules.list': (p) => schedules.list(p.accountId),
     'schedules.save': (p) => schedules.save(p),
     'schedules.delete': (p) => schedules.delete(p.ids),
-    'schedules.enterNow': (p) => schedules.enterNow(p.ids),
+    'schedules.enterNow': (p) => schedules.enterNow(p.ids, p.today ?? false),
     'schedules.skip': (p) => schedules.skip(p.ids),
     'schedules.moveToAccount': (p) => schedules.moveToAccount(p.ids, p.accountId),
     'schedules.draftFromTransaction': (p) => schedules.draftFromTransaction(p.id, p.mode),

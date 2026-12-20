@@ -297,10 +297,15 @@ export function createScheduler(accountId: Ref<string>, reg: Register) {
     await queryClient.invalidateQueries({ queryKey: ['schedules'] });
   }
 
-  /** Enter in register now (12 §3). Resolves with the new transactions' ids. */
-  async function enterNow(ids: readonly Id[]): Promise<Id[]> {
+  /**
+   * Enter in register now, or with `today` Enter in register today (12 §3). Resolves with the new
+   * transactions' ids.
+   */
+  async function enterNow(ids: readonly Id[], today = false): Promise<Id[]> {
     if (ids.length === 0) return [];
-    const r = await attempt(() => host.call('schedules.enterNow', { ids: [...ids] }));
+    const r = await attempt(() =>
+      host.call('schedules.enterNow', { ids: [...ids], ...(today ? { today } : {}) }),
+    );
     if (!r.ok) return [];
     clearSelection();
     await refresh();

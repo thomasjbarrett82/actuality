@@ -102,6 +102,7 @@ The app does **not** enter due occurrences itself. **Actual's own schedule servi
 | **Edit Schedule…** | Opens the Schedule dialog (§3.1) on the schedule. Only with exactly one selected. |
 | — | |
 | **Enter in register now** | For each selected, in one job: `addTransactions(account, [{ date: nextDate, schedule: id, payee, amount, category, notes: encode(notes, null, false), subtransactions, cleared: false }], { runTransfers: true })`. That is the occurrence, **approved** (no review tag), linked to the schedule. If Actual's rule rewrites its notes or category on the way in, the same job restores them (§2). Then advance: internal `schedule/skip-next-date { id }` for recurring schedules (`03` §3), or `deleteSchedule` for Once. Linking alone would only advance the schedule after its date passes (§2). Then select the new register rows, clear the scheduler selection, and scroll the register to the new rows. |
+| **Enter in register today** | As **Enter in register now**, but each transaction is dated today (the host's date) instead of `nextDate`: for a payment made early or late, the register shows when it was actually paid. The schedule advances by one occurrence just the same (`schedules.enterNow { ids, today: true }`). |
 | **Skip this payment** | Internal `schedule/skip-next-date { id }`: `next_date` moves to the following occurrence without entering anything. No effect on Once. Fallback if the handler is unavailable (`03` §3): the item is disabled, with the tooltip "This version of Actual doesn't support skipping from Actuality". |
 | — | |
 | **Delete** | Delete the selected schedules (no confirmation, no undo). |
@@ -167,7 +168,7 @@ Both open the Schedule dialog (§3.1) pre-filled from the transaction (`schedule
 1. Round-trip: each of the 13 frequencies saved, reloaded and shown is unchanged. Occurrence lists equal `schedule/get-upcoming-dates` and Actual web's upcoming dates.
 2. A schedule created by the app with `next_date` = yesterday is posted **once** when the budget is next opened (first sync of the day). The posted transaction has the template's category and notes/tags, plus `#needs-review`, and shows as needing review. `next_date` moves to the next occurrence. Re-opening the same day posts nothing more.
 3. A custom Actual schedule (e.g. "every 3 weeks") shows its description, and editing its payee keeps its pattern, its unknown config fields, its `next_date` and its actions.
-4. **Enter in register now** creates one approved, linked transaction and advances `next_date` by one occurrence. **Skip** advances it without a transaction.
+4. **Enter in register now** creates one approved, linked transaction and advances `next_date` by one occurrence; **Enter in register today** does the same with the transaction dated today. **Skip** advances it without a transaction.
 5. A split schedule posts as a split with the template's lines.
 6. Entering a transaction in the register that matches a schedule links it, and keeps the user's notes and tags, check number, category and approved state (§2).
 7. Every part of the Schedule dialog round-trips through Actual: name, `posts_transaction`, each amount operator (with both "is between" amounts), interval, specific days (a day, Last, the last Friday), each end mode, and the weekend move. The dialog's upcoming dates equal Actual web's for the same schedule.

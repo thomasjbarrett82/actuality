@@ -609,6 +609,25 @@ describe.skipIf(!HAS_SERVER)('schedules against a real server (12 §6)', () => {
     expect(await rows({ schedule: id })).toHaveLength(1);
   });
 
+  it('Enter today adds the occurrence dated today and advances (12 §3)', async () => {
+    const { id } = await host.schedules.save(
+      edit({
+        date: every('Monthly', day(6)),
+        payee: { kind: 'existing', id: gym },
+        amount: -3333,
+        notes: 'Today',
+      }),
+    );
+    const config = (await raw(id))?.date;
+    const [, second] = await actual.getUpcomingDates(config, 2);
+    const { ids } = await host.schedules.enterNow([id], true);
+    const linked = await rows({ schedule: id });
+    expect(linked).toHaveLength(1);
+    expect(linked[0]).toMatchObject({ id: ids[0], date: day(0), amount: -3333 });
+    expect(decode(linked[0]?.notes)).toMatchObject({ notes: 'Today', needsReview: false });
+    expect((await raw(id))?.nextDate).toBe(second);
+  });
+
   it('links a matching entry and keeps what the user entered; updates don’t re-run rules (§2)', async () => {
     const { id } = await host.schedules.save(
       edit({

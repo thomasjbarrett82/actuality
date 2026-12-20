@@ -892,6 +892,7 @@
   "schedDlgWeekendBefore": "to the Friday before",
   "schedEdit": "Edit Schedule...",
   "schedEnterNow": "Enter in register now",
+  "schedEnterToday": "Enter in register today",
   "schedMatched": "Matched to scheduled transaction '{payee}'",
   "schedMenuTitle": "1 selected scheduled transaction | {n} selected scheduled transactions",
   "schedNotEntered": "Not entered automatically",

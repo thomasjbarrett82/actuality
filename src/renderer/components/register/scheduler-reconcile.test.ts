@@ -417,6 +417,20 @@ describe('the scheduler pane (12 §3)', () => {
     expect(items[2]).toMatchObject({ id: 'edit', label: 'Edit Schedule...', enabled: true });
   });
 
+  it('runs Enter in register today from the actions menu', async () => {
+    const w = await open();
+    await showPane(w);
+    const menu = vi.spyOn(window.app.shell, 'showContextMenu').mockResolvedValueOnce('enterToday');
+    await w.get('[data-schedule-id="s1"] [data-col="payee"]').trigger('contextmenu');
+    await flushPromises();
+    expect(host.calls('schedules.enterNow')).toEqual([{ ids: ['s1'], today: true }]);
+    const items = menu.mock.calls[0]?.[0] ?? [];
+    expect(items.find((i) => i.id === 'enterToday')).toMatchObject({
+      label: 'Enter in register today',
+      enabled: true,
+    });
+  });
+
   it('keeps Skip disabled while support information is unresolved', async () => {
     host = mockHost(
       responses({

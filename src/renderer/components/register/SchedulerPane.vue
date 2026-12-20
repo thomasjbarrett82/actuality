@@ -2,7 +2,7 @@
 // The Scheduled Transactions pane (12 §3): the title bar with Edit Transactions ▾, Add and Transfer and the
 // centered title pill, and a grid of the schedules (sort, column chooser, resizing). It is a list: a
 // double-click, Add, Transfer and Edit Schedule… open the Schedule dialog (12 §3.1). The actions menu also
-// runs Enter in register now, Skip, Delete and Move to account. A split schedule expands into its lines.
+// runs Enter in register now / today, Skip, Delete and Move to account. A split schedule expands into its lines.
 import { bySortOrder } from '@shared/domain/accounts';
 import {
   SCHEDULER_SORTABLE,
@@ -125,6 +125,7 @@ function menuItems(title: boolean): ContextMenuItem[] {
     { id: 'edit', label: t('app.schedEdit'), enabled: canEdit && rows.length === 1 },
     { id: 'se' },
     { id: 'enter', label: t('app.schedEnterNow'), enabled: canEdit && rows.length > 0 },
+    { id: 'enterToday', label: t('app.schedEnterToday'), enabled: canEdit && rows.length > 0 },
     {
       id: 'skip',
       label: t('app.schedSkip'),
@@ -148,8 +149,8 @@ async function openMenu(title: boolean): Promise<void> {
   if (!chosen) return;
   const ids = sched.selectedRows.map((r) => r.s.id);
   if (chosen === 'edit' && ids[0]) await sched.openEditor({ id: ids[0] });
-  else if (chosen === 'enter') {
-    const created = await sched.enterNow(ids);
+  else if (chosen === 'enter' || chosen === 'enterToday') {
+    const created = await sched.enterNow(ids, chosen === 'enterToday');
     if (created.length > 0) emit('entered', created);
   } else if (chosen === 'skip') await sched.skip(ids);
   else if (chosen === 'delete') await sched.remove(ids);

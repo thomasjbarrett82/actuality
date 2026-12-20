@@ -344,6 +344,15 @@ describe('SchedulesService (12)', () => {
     expect(budget().schedules.find((s) => s.id === id)?.nextDate).toBe('2026-12-05');
   });
 
+  it('enters an occurrence dated today with Enter in register today, then skips to the next date', async () => {
+    const { id } = await service.save(edit());
+    const { ids } = await service.enterNow([id], true);
+    const [row] = await actual.getTransactionRows({ ids });
+    expect(row).toMatchObject({ date: '2026-10-20', amount: -100_000, schedule: id });
+    expect(decode(row?.notes)).toMatchObject({ needsReview: false });
+    expect(budget().schedules.find((s) => s.id === id)?.nextDate).toBe('2026-12-05');
+  });
+
   it('deletes a Once schedule after entering it', async () => {
     const { id } = await service.save(edit({ date: '2026-11-05' }));
     await service.enterNow([id]);

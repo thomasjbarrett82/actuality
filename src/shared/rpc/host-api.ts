@@ -681,8 +681,11 @@ export const hostMethods = {
   },
   'schedules.save': { params: scheduleEdit },
   'schedules.delete': { params: z.object({ ids }).strict() },
-  /** Enter in register now (12 §3): one approved, linked transaction each; returns their ids. */
-  'schedules.enterNow': { params: z.object({ ids }).strict() },
+  /**
+   * Enter in register now / today (12 §3): one approved, linked transaction each, dated its next date or,
+   * with `today`, today; returns their ids.
+   */
+  'schedules.enterNow': { params: z.object({ ids, today: z.boolean().optional() }).strict() },
   'schedules.skip': { params: z.object({ ids }).strict() },
   'schedules.moveToAccount': { params: z.object({ ids, accountId: id }).strict() },
   /** Make recurring… / Move to scheduler… (12 §4): the Schedule dialog's pre-fill. A read. */

@@ -515,7 +515,7 @@ const ROUTES: Record<HostMethod, [params: object, to: string, args: unknown[]]> 
   'schedules.list': [{ accountId: 'a1' }, 'schedules.list', ['a1']],
   'schedules.save': [p, 'schedules.save', [p]],
   'schedules.delete': [{ ids: ['s1'] }, 'schedules.delete', [['s1']]],
-  'schedules.enterNow': [{ ids: ['s1'] }, 'schedules.enterNow', [['s1']]],
+  'schedules.enterNow': [{ ids: ['s1'] }, 'schedules.enterNow', [['s1'], false]],
   'schedules.skip': [{ ids: ['s1'] }, 'schedules.skip', [['s1']]],
   'schedules.moveToAccount': [
     { ids: ['s1'], accountId: 'a2' },

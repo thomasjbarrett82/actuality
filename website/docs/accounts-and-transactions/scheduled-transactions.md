@@ -50,9 +50,10 @@ Because Actual does the entering, your schedules work the same way in Actuality,
 If you'd rather enter a schedule's transactions yourself, untick **Automatically add transaction** in its dialog. The pane marks it "Not entered automatically", and it waits until you choose:
 
 - **Enter in register now**: enters the next occurrence straight away, already approved.
+- **Enter in register today**: the same, but the transaction is dated today rather than the scheduled date. Use it when you paid early or late.
 - **Skip this payment**: moves on to the next date without entering anything.
 
-Both are on the pane's **Edit Transactions ▾** menu, and work for any schedule (skipping only applies to repeating ones).
+All three are on the pane's **Edit Transactions ▾** menu and its right-click menu, and work for any schedule (skipping only applies to repeating ones).
 
 ## Transactions that match a schedule
 
