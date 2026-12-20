@@ -40,6 +40,8 @@ Visuals: 1 px `--row-edit-border`, background `--row-edit-bg`. Inputs are border
 
 **Tab order:** Account → Date → Check # → Payee → Category → Notes → Outflow → Inflow → **Cleared** → (split lines: payee, category, notes, outflow, inflow each) → (buttons), then wrap. The Cleared toggle is a real button in the tab order (it is keyboard-operable like everything else the mouse can do, `22` §2): Space or Enter toggles it with the same rules as a click (`10` §6.4), and Enter on it doesn't press the default button. While the transaction is Reconciled it stays focusable but disabled-toggle (announces "Reconciled"). Notes accepts tags as ordinary note text: when typing `#`, offer matching managed tags; Enter or Tab accepts a suggestion, and an unknown valid tag can still be entered. **Special rule:** if the category is an *income* category, Tab from Notes skips Outflow and goes to Inflow (also in split lines). Committing a payee or category with Enter/Tab moves focus to the next control.
 
+**Opening on a field selects its value:** when the editor opens on a field (a click on the row, Enter, F2, a new transaction) or Shift+Enter moves to one, the field's whole text is selected, as Tab does, so typing replaces it. A mouse click inside an already open editor places the caret where it lands, as in any text field.
+
 **Button row** (right-aligned under the editor; the **first** button is the default for Enter):
 
 | Situation | Buttons |

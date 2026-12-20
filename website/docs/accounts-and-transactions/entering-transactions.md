@@ -31,7 +31,7 @@ New transactions use the date you entered last, so a batch of receipts from the 
 
 ## Edit a transaction
 
-Click a transaction to select it, then click it again (or press **Enter** or **F2**) to edit it. Change what you need and select **Done** (or press **Enter**). **Esc** undoes your change to the current field (in **Date**, it also closes the calendar); press it again to cancel the whole edit. **Ctrl+Enter** saves from any field.
+Click a transaction to select it, then click it again (or press **Enter** or **F2**) to edit it. The field you clicked opens with its value selected, so you can type a replacement straight away. Change what you need and select **Done** (or press **Enter**). **Esc** undoes your change to the current field (in **Date**, it also closes the calendar); press it again to cancel the whole edit. **Ctrl+Enter** saves from any field.
 
 While you have unsaved changes, clicking elsewhere in the list is blocked and the buttons glow, so you don't lose your edit by accident.
 

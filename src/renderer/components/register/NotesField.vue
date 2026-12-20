@@ -112,7 +112,7 @@ watch(open, (isOpen) => {
 });
 onBeforeUnmount(() => stop?.());
 
-defineExpose({ focus: () => input.value?.focus() });
+defineExpose({ focus: () => input.value?.focus(), select: () => input.value?.select() });
 </script>
 
 <template>

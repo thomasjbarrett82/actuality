@@ -311,7 +311,7 @@ Any other active sort keys are ignored when deriving this order. For example, Pa
 
 | Input | Action |
 | --- | --- |
-| Click row | Selects it. Clicking the row when it's already the **only** selected row (no modifier) **starts editing** the clicked cell. If an edit has unsaved changes, clicking outside it is blocked and the editor's button row glows blue. |
+| Click row | Selects it. Clicking the row when it's already the **only** selected row (no modifier) **starts editing** the clicked cell, with its value selected (`11` §2). If an edit has unsaved changes, clicking outside it is blocked and the editor's button row glows blue. |
 | Ctrl/Cmd+click, Shift+click | Ctrl/Cmd+click toggles a row in the selection. Shift+left-click selects the inclusive range from the selection anchor to the clicked row; this also applies when clicking a row's checkbox. |
 | Header checkbox | With no rows selected, selects all rows. With all rows selected, clears the selection. With some but not all rows selected, shows an indeterminate (horizontal dash) icon; clicking it clears the partial selection. |
 | Ctrl+A | select all; when every row is already selected, clear the selection (not editing, search not focused) |

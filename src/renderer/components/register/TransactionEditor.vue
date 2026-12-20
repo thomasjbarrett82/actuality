@@ -105,6 +105,7 @@ function setRef(name: keyof typeof fieldRefs, el: unknown): void {
   (fieldRefs[name] as { value: unknown }).value = el ?? null;
 }
 
+/** Focuses the field and selects its whole value, so typing replaces it (11 §2). */
 function focusField(field: EditorState['focus']): void {
   const targets: Record<EditorState['focus'], (FieldApi | HTMLInputElement | null)[]> = {
     account: [accountAc.value, dateField.value],
@@ -119,7 +120,9 @@ function focusField(field: EditorState['focus']): void {
     outflow: [outflowInput.value],
     inflow: [inflowInput.value],
   };
-  targets[field].find((x) => x !== null)?.focus();
+  const target = targets[field].find((x) => x !== null);
+  target?.focus();
+  target?.select();
 }
 
 onMounted(() => {
@@ -669,13 +672,18 @@ function onCommitKey(e: KeyboardEvent): void {
   else if (isNew.value) void saveAndSchedule();
 }
 
-/** Focuses a field in a split line, or the line's payee when that field can't take focus. */
+/**
+ * Focuses a field in a split line, or the line's payee when that field can't take focus, with its value
+ * selected.
+ */
 function focusInLine(line: HTMLElement, field: EditField): void {
-  const input = (f: string): HTMLElement | null =>
-    line.querySelector<HTMLElement>(
+  const input = (f: string): HTMLInputElement | HTMLTextAreaElement | null =>
+    line.querySelector<HTMLInputElement | HTMLTextAreaElement>(
       `[data-field="${f}"] input:not(:disabled), [data-field="${f}"] textarea:not(:disabled)`,
     );
-  (input(field) ?? input('payee'))?.focus();
+  const target = input(field) ?? input('payee');
+  target?.focus();
+  target?.select();
 }
 
 /**

@@ -298,6 +298,22 @@ describe('selection and starting an edit (10 §9, 11 §1)', () => {
     expect(editor(w).exists()).toBe(true);
     expect(document.activeElement).toBe(field(w, 'notes').element);
   });
+  it('opens on the clicked field with its whole value selected (11 §2)', async () => {
+    const w = await open();
+    for (const f of ['payee', 'outflow', 'date'] as const) {
+      if (editor(w).exists()) {
+        await editor(w).find('[data-main]').trigger('keydown', { key: 'Escape' });
+        await flushPromises();
+      }
+      await cell(w, 't2', f).trigger('click');
+      if (!editor(w).exists()) await cell(w, 't2', f).trigger('click');
+      await flushPromises();
+      const input = field(w, f).element as HTMLInputElement;
+      expect(document.activeElement).toBe(input);
+      expect(input.value).not.toBe('');
+      expect([input.selectionStart, input.selectionEnd]).toEqual([0, input.value.length]);
+    }
+  });
   it('Ctrl+click and Shift+click extend the selection', async () => {
     const w = await open();
     await cell(w, 't2', 'payee').trigger('click');
