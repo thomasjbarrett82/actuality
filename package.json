@@ -116,7 +116,7 @@
     "axe-core": "4.14.0",
     "commit-and-tag-version": "13.3.0",
     "electron": "45.2.3",
-    "electron-builder": "26.15.3",
+    "electron-builder": "26.18.0",
     "electron-vite": "6.0.0",
     "eslint": "10.14.0",
     "eslint-config-prettier": "10.1.8",
