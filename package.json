@@ -102,7 +102,7 @@
     "@floating-ui/dom": "1.8.0",
     "@fontsource/source-sans-3": "5.3.1",
     "@intlify/eslint-plugin-vue-i18n": "4.5.1",
-    "@playwright/test": "1.64.1",
+    "@playwright/test": "1.66.1",
     "@tanstack/vue-query": "5.105.2",
     "@tanstack/vue-virtual": "3.13.39",
     "@types/node": "26.6.11",
