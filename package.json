@@ -137,7 +137,7 @@
     "lucide-vue-next": "1.0.0",
     "markdown-it": "15.0.3",
     "markdownlint-cli2": "0.24.0",
-    "pinia": "4.1.0",
+    "pinia": "4.1.1",
     "postcss-html": "2.0.0",
     "prettier": "3.10.1",
     "prettier-plugin-organize-imports": "4.3.0",
